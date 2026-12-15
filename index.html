@@ -17,7 +17,7 @@ window.UT_CONFIG={
 posthog.init(c.posthogKey,{api_host:c.posthogHost,person_profiles:'always',autocapture:true,capture_pageview:true,disable_session_recording:false,session_recording:{maskAllInputs:false}});
 })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#F0F0F3;--ink:#1A1C1E;--sub:#7A7B80;--line:#C6C6C9;--g:#00ED77;--dot:#00A752;--dis:#DCDCDF;--disT:#A4A5AA}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -233,6 +233,9 @@ body.mod #fab{display:block}#fab.hide{opacity:.04}
   <div class="fb" style="margin-top:6px"><button data-f="copy">로그 복사</button><button data-f="clear">로그 지우기</button><button data-f="hidefab">진행자 버튼 숨김</button></div>
   <div class="note" style="margin-top:8px">진행자 버튼을 숨겨도 오른쪽 아래 모서리를 누르거나 ` 키로 다시 열 수 있어요. 보메로 18의 10개 컬러 중 화이트/레몬, 블랙, 세일, 블루 외 컬러명과 재고는 테스트용 예시 데이터입니다.</div>
 </div>
+<script>
+window.addEventListener('error',e=>{try{const m=(e.message||'오류')+' @'+(e.lineno||'?')+':'+(e.colno||'?');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;window.posthog&&window.UT_CONFIG&&UT_CONFIG.posthogKey&&posthog.capture('ut_js_error',{message:m})}catch(_){}});
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -530,6 +533,9 @@ $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
  if(S.screen==='done'||S.modal==='timeout'){m.textContent='지금 화면에서는 스캔할 수 없어요';return}
  log('태그 스캔','태그 '+g.l);m.textContent='삑, 태그 '+g.l+' 스캔';setTimeout(()=>m.textContent='',1500);bump();doScan(g.k)});
 addEventListener('resize',fit);fit();
+if(!MODE.console){try{render()}catch(err){reportErr(err)}}
+function reportErr(err){const m=(err&&err.message||String(err))+' '+((err&&err.stack||'').split('\n')[1]||'');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;ph('ut_js_error',{message:m})}
+try{
 /* ---------- remote control (participant side, via ntfy.sh) ---------- */
 const RELAY=((QS.get('relay')||'').match(/^https:\/\/[A-Za-z0-9.-]+$/)||['https://ntfy.sh'])[0];
 const NTFY=RELAY+'/kut-';
@@ -603,7 +609,8 @@ if(MODE.console){
   st.lastChild.textContent=`연결됨 (${new Date().toTimeString().slice(0,8)} 기준) · ${m.pid} · 화면: ${m.screen} · 담은 신발 ${m.cart}켤레${m.modal?' · 모달: '+m.modal:''}${m.paper?' · 용지 부족 켜짐':''}`};
  setTimeout(()=>send('ping'),800);
 }
-if(!MODE.console)log('시작','프로토타입 로드'+(MODE.pid?' · 참가자 '+MODE.pid:'')+(ROOM?' · 원격 방 연결':''));if(!MODE.console)render();
+}catch(err){reportErr(err)}
+if(!MODE.console)log('시작','프로토타입 로드'+(MODE.pid?' · 참가자 '+MODE.pid:'')+(ROOM?' · 원격 방 연결':''));
 }
 </script>
 </body>
