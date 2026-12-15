@@ -531,23 +531,25 @@ $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
  log('태그 스캔','태그 '+g.l);m.textContent='삑, 태그 '+g.l+' 스캔';setTimeout(()=>m.textContent='',1500);bump();doScan(g.k)});
 addEventListener('resize',fit);fit();
 /* ---------- remote control (participant side, via ntfy.sh) ---------- */
-const NTFY='https://ntfy.sh/kut-';
-function pub(topic,obj){try{fetch(NTFY+ROOM+topic,{method:'POST',body:JSON.stringify(obj)}).catch(()=>{})}catch(_){}}
+const RELAY=((QS.get('relay')||'').match(/^https:\/\/[A-Za-z0-9.-]+$/)||['https://ntfy.sh'])[0];
+const NTFY=RELAY+'/kut-';
+function pub(topic,obj,room){return fetch(NTFY+(room||ROOM)+topic,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.status).catch(()=>0)}
 if(ROOM&&!MODE.console){
  const seen=new Set();let lastSig='';
- const status=force=>{const sig=[S.screen,S.cart.length,S.modal||'',S.paper].join('|');if(!force&&sig===lastSig)return;lastSig=sig;pub('-s',{pid:MODE.pid||'(번호 없음)',screen:SN[S.screen],cart:S.cart.length,modal:S.modal||'',paper:S.paper,t:Date.now()})};
+ let ack='';const status=force=>{const sig=[S.screen,S.cart.length,S.modal||'',S.paper].join('|');if(!force&&sig===lastSig)return;lastSig=sig;pub('-s',{pid:MODE.pid||'(번호 없음)',screen:SN[S.screen],cart:S.cart.length,modal:S.modal||'',paper:S.paper,ack,t:Date.now()}).then(c=>{if(c!==200)ph('ut_relay_send_fail',{code:c})})};
  const RUN={scanA:()=>doScan(4),scanB:()=>doScan(0),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
   timeout:()=>F.timeout(),paperOn:()=>{S.paper=true},paperOff:()=>{S.paper=false},reset:()=>{S.waitNo=903;home('진행자 원격 초기화')},ping:()=>{}};
  const es=new EventSource(NTFY+ROOM+'-c/sse');
  es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}if(!m||seen.has(m.id)||!RUN[m.cmd])return;seen.add(m.id);
-  if(m.cmd!=='ping')log('원격 명령',m.cmd);ph('ut_remote',{cmd:m.cmd});RUN[m.cmd]();status(true)};
- es.onopen=()=>status(true);
- setInterval(()=>status(false),1500);setInterval(()=>status(true),25000);
+  if(m.cmd!=='ping')log('원격 명령',m.cmd);ph('ut_remote',{cmd:m.cmd});ack=m.id;RUN[m.cmd]();status(true)};
+ let opened=0;es.onopen=()=>{if(!opened){opened=1;ph('ut_relay_open',{relay:RELAY})}status(true)};
+ let errs=0;es.onerror=()=>{if(errs++<3)ph('ut_relay_error',{relay:RELAY,state:es.readyState})};
+ setInterval(()=>status(false),1500);
 }
 /* ---------- moderator console ---------- */
 if(MODE.console){
  const code=ROOM||Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
- if(!ROOM)history.replaceState(null,'','?console=1&room='+code);
+ if(!ROOM)history.replaceState(null,'','?console=1&room='+code+(RELAY!=='https://ntfy.sh'?'&relay='+encodeURIComponent(RELAY):''));
  document.body.className='';document.getElementById('wrap').remove();document.getElementById('tray').remove();
  const base=location.origin+location.pathname;
  const C=document.createElement('div');C.id='con';
@@ -568,7 +570,7 @@ if(MODE.console){
  <h1>진행자 리모컨</h1><p class="sub">이 창은 진행자만 열어 두세요. 버튼을 누르면 참가자 화면에 바로 반영돼요.</p>
  <div class="box"><b>1. 참가자 링크 만들기</b><div class="row" style="margin-top:10px">참가자 번호 <input id="pid" value="P01"><code id="plink"></code><button id="cp">복사</button></div>
  <p class="sub" style="margin:10px 0 0">방 코드 <b>${code}</b> · 이 리모컨 주소를 즐겨찾기해 두면 같은 방을 다시 쓸 수 있어요. 참가자마다 번호만 바꿔 링크를 보내세요.</p></div>
- <div class="box"><b>2. 연결 상태</b><div id="st" style="margin-top:10px"><i></i>참가자 연결을 기다리는 중</div></div>
+ <div class="box"><b>2. 연결 상태</b><div id="st" style="margin-top:10px"><i></i>참가자 연결을 기다리는 중</div><div id="rs" class="sub" style="margin:8px 0 0">중계 서버 연결 중…</div><div id="warn" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#FFE9E9;color:#B00020;font-weight:600"></div><button id="ping" style="margin-top:10px">참가자 연결 확인</button></div>
  <div class="box"><b>3. 참가자 화면 조작</b> <span class="sub">(단축키 S·B·O·F)</span><div class="cmds" style="margin-top:12px">
   <button class="ok" data-c="scanA">S · 스캔 성공<small>보메로 18 화이트/레몬 (HM6803-116)</small></button>
   <button class="ok" data-c="scanB">B · 스캔 성공<small>보메로 18 블랙 (HM6803-005)</small></button>
@@ -582,16 +584,23 @@ if(MODE.console){
  <div class="box"><b>보낸 명령</b><div id="clog"></div></div>`;
  document.body.appendChild(C);document.body.style.overflow='auto';
  const pl=C.querySelector('#plink'),pidI=C.querySelector('#pid'),st=C.querySelector('#st'),cl=C.querySelector('#clog');
- const mk=()=>pl.textContent=`${base}?room=${code}&pid=${encodeURIComponent(pidI.value.trim()||'P01')}`;pidI.oninput=mk;mk();
+ const mk=()=>pl.textContent=`${base}?room=${code}&pid=${encodeURIComponent(pidI.value.trim()||'P01')}${RELAY!=='https://ntfy.sh'?'&relay='+encodeURIComponent(RELAY):''}`;pidI.oninput=mk;mk();
  C.querySelector('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(pl.textContent);e.target.textContent='복사됨'}catch(_){const r=document.createRange();r.selectNodeContents(pl);getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='선택됨, Ctrl+C'}setTimeout(()=>e.target.textContent='복사',1500)};
- const L=t=>{cl.textContent=new Date().toTimeString().slice(0,8)+'  '+t+'\n'+cl.textContent};
- const send=(cmd,label)=>{pub('-c',{cmd,id:Math.random().toString(36).slice(2)+Date.now()});if(label)L(label)};
+ const rs=C.querySelector('#rs'),warn=C.querySelector('#warn');
+ const W=t=>{warn.style.display=t?'block':'none';warn.textContent=t||''};
+ const MEAN={0:'중계 서버(ntfy.sh)에 접속하지 못했어요. 회사·학교 네트워크나 광고 차단 확장이 막고 있을 수 있어요.',429:'요청이 너무 많아 중계 서버가 잠시 막았어요(429). 1~2분 뒤 다시 시도하고, am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.',403:'중계 서버가 이 IP를 거부했어요(403). am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.'};
+ const pend={};
+ const L=(t,id)=>{const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t+(id?'  … 전달 중':'');cl.prepend(d);if(id){pend[id]={d,t};setTimeout(()=>{if(pend[id]){d.textContent=d.textContent.replace('… 전달 중','⚠ 참가자 응답 없음');d.style.color='#B00020'}},6000)}};
+ const send=(cmd,label)=>{const id=Math.random().toString(36).slice(2)+Date.now();if(label)L(label,id);pub('-c',{cmd,id},code).then(c=>{if(c===200){W('')}else{W(`명령을 보내지 못했어요. ${MEAN[c]||'응답 코드 '+c}`);if(pend[id]){pend[id].d.textContent=pend[id].d.textContent.replace('… 전달 중','✕ 전송 실패');pend[id].d.style.color='#B00020';delete pend[id]}}})};
+ C.querySelector('#ping').onclick=()=>{st.className='';st.lastChild.textContent='참가자 응답을 기다리는 중…';send('ping')};
  C.querySelector('.cmds').onclick=e=>{const b=e.target.closest('[data-c]');if(b)send(b.dataset.c,b.firstChild.textContent.trim())};
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const m={s:'scanA',b:'scanB',o:'scanOut',f:'scanFail'}[e.key.toLowerCase()];if(m)C.querySelector(`[data-c=${m}]`).click()});
- let lastSeen=0;const es=new EventSource(NTFY+code+'-s/sse');
- es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}if(!m)return;lastSeen=Date.now();st.className='on';
-  st.lastChild.textContent=`연결됨 · ${m.pid} · 화면: ${m.screen} · 담은 신발 ${m.cart}켤레${m.modal?' · 모달: '+m.modal:''}${m.paper?' · 용지 부족 켜짐':''}`};
- setInterval(()=>{if(lastSeen&&Date.now()-lastSeen>40000){st.className='';st.lastChild.textContent='참가자 신호가 끊겼어요. 참가자에게 새로고침을 부탁하세요'}},5000);
+ const es=new EventSource(NTFY+code+'-s/sse');
+ es.onopen=()=>{rs.textContent='중계 서버 연결됨 ('+RELAY.replace('https://','')+')';rs.style.color='#00A752'};
+ es.onerror=()=>{rs.textContent='중계 서버 연결이 끊겨 다시 시도하는 중… 계속되면 네트워크나 광고 차단 확장을 확인하세요';rs.style.color='#B00020'};
+ es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}if(!m)return;st.className='on';
+  if(m.ack&&pend[m.ack]){pend[m.ack].d.textContent=pend[m.ack].d.textContent.replace('… 전달 중','✓ 참가자 화면에 반영됨');pend[m.ack].d.style.color='#00A752';delete pend[m.ack]}
+  st.lastChild.textContent=`연결됨 (${new Date().toTimeString().slice(0,8)} 기준) · ${m.pid} · 화면: ${m.screen} · 담은 신발 ${m.cart}켤레${m.modal?' · 모달: '+m.modal:''}${m.paper?' · 용지 부족 켜짐':''}`};
  setTimeout(()=>send('ping'),800);
 }
 if(!MODE.console)log('시작','프로토타입 로드'+(MODE.pid?' · 참가자 '+MODE.pid:'')+(ROOM?' · 원격 방 연결':''));if(!MODE.console)render();
