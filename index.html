@@ -237,7 +237,7 @@ body.mod #fab{display:block}#fab.hide{opacity:.04}
 window.addEventListener('error',e=>{try{const m=(e.message||'오류')+' @'+(e.lineno||'?')+':'+(e.colno||'?');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;window.posthog&&window.UT_CONFIG&&UT_CONFIG.posthogKey&&posthog.capture('ut_js_error',{message:m})}catch(_){}});
 </script>
 <script>
-{
+(function(){
 const $=s=>document.querySelector(s);
 const QS=new URLSearchParams(location.search),HS=location.hash.replace('#','');
 const ROOM=(QS.get('room')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
@@ -534,7 +534,7 @@ $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(
  log('태그 스캔','태그 '+g.l);m.textContent='삑, 태그 '+g.l+' 스캔';setTimeout(()=>m.textContent='',1500);bump();doScan(g.k)});
 addEventListener('resize',fit);fit();
 if(!MODE.console){try{render()}catch(err){reportErr(err)}}
-function reportErr(err){const m=(err&&err.message||String(err))+' '+((err&&err.stack||'').split('\n')[1]||'');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;ph('ut_js_error',{message:m})}
+function reportErr(err){const m=(err&&err.message||String(err))+' '+((err&&err.stack||'').split('\n')[1]||'');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;try{window.posthog&&window.UT_CONFIG.posthogKey&&window.posthog.capture('ut_js_error',{message:m})}catch(_){}}
 try{
 /* ---------- remote control (participant side, via ntfy.sh) ---------- */
 const RELAY=((QS.get('relay')||'').match(/^https:\/\/[A-Za-z0-9.-]+$/)||['https://ntfy.sh'])[0];
@@ -611,7 +611,7 @@ if(MODE.console){
 }
 }catch(err){reportErr(err)}
 if(!MODE.console)log('시작','프로토타입 로드'+(MODE.pid?' · 참가자 '+MODE.pid:'')+(ROOM?' · 원격 방 연결':''));
-}
+})();
 </script>
 </body>
 </html>
