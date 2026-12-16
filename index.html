@@ -26,7 +26,7 @@ posthog.init(c.posthogKey,{api_host:c.posthogHost,person_profiles:'always',autoc
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{word-break:keep-all;margin:0;height:100%;background:#111214;overflow:hidden;font-family:Pretendard,"Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);font-weight:400}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;overflow:auto}
 #stage{position:absolute;left:0;top:0;width:1280px;height:800px;background:var(--bg);overflow:hidden;transform-origin:0 0}
 .scr{position:absolute;inset:0}
 .tap:active{opacity:.85}
@@ -303,7 +303,7 @@ if(MODE.mod)document.body.classList.add('mod');if(MODE.tray)document.body.classL
 const ph=(ev,props)=>{try{window.posthog&&window.UT_CONFIG.posthogKey&&posthog.capture(ev,props)}catch(_){}};
 if(MODE.pid){try{window.posthog&&window.UT_CONFIG.posthogKey&&(posthog.identify(MODE.pid),posthog.register({participant:MODE.pid}))}catch(_){}}
 const stage=$('#stage'),scr=$('#scr'),ov=$('#ov'),toastEl=$('#toast');
-function fit(){const tw=document.body.classList.contains('tray')?280:0,W=innerWidth-tw;const s=Math.min(W/1280,innerHeight/800);stage.style.transform=`translate(${(W-1280*s)/2}px,${(innerHeight-800*s)/2}px) scale(${s})`}
+function fit(){const tw=document.body.classList.contains('tray')?280:0,W=innerWidth-tw;/* 해상도 1280×800 고정: 확대·축소 없이 원본 크기로, 창이 더 크면 가운데 배치 */stage.style.transform=`translate(${Math.max(0,(W-1280)/2)}px,${Math.max(0,(innerHeight-800)/2)}px)`}
 addEventListener('resize',fit);fit();
 
 /* ---------- icons ---------- */
