@@ -471,7 +471,7 @@ const MODALS={
  explore:()=>M('어떤 방법으로 탐색할까요?','상품 QR 스캔은<br>현재 화면에서도 할 수 있어요',B('ol','toScan','QR 스캔')+B('dk','toSearch','직접 검색'),1),
  scanFail:()=>M('QR 스캔에 실패했어요','태그를 평평하게 펴서 다시 시도하시거나<br>상품명 · 제품 번호로 직접 검색해보세요',B('ol','staff','직원 호출')+B('dk','toSearch','직접 검색'),1),
  empty:()=>M('신어볼 신발이 없어요','최소 1개 이상의 상품을 담아주세요',B('dk','mClose','확인')),
- max:()=>M('최대 3켤레까지<br>신어볼 수 있어요','상품을 삭제한 뒤<br>다시 담아주세요',B('dk','mClose','확인')),
+ max:()=>M('신어볼 신발 목록이<br>가득 찼어요','목록에서 상품을 삭제한 뒤<br>다시 담아주세요.',B('ol','mClose','닫기')+B('dk','maxCart','신발 목록 확인')),
  dup:()=>M('이미 신어볼 신발에<br>있는 상품이에요','같은 컬러 · 사이즈는 한 번만 요청할 수 있어요<br>옵션을 변경해주세요',B('dk','mClose','확인')),
  busy:(next)=>M('이 신발은 다른 고객이<br>신어보고 있는 중이에요','요청은 할 수 있지만 대기 시간이<br>약 10분 더 길어질 수 있어요',B('ol','mClose','취소')+B('dk','busyOk','그대로 담기',next)),
  del:(i)=>{const it=S.cart[i],c=COLORS[it.ci];return M('해당 상품을 신어볼 신발에서<br>삭제하시겠어요?',`${PROD.name}<br>${c.name} | ${it.size}`,B('ol','mClose','취소')+B('dk','delOk','삭제',i))},
@@ -515,7 +515,7 @@ function doSearch(q){q=q.trim();if(!q)return;const n=norm(q);S.lastQ=q;
 const A={
  back,home:()=>{if(S.cart.length)openM('homeAsk');else home('처음으로 버튼')},homeOk:()=>home('처음으로 버튼 · 확인'),staff:()=>openM('staff'),staffCancel:()=>{log('직원호출','취소');closeModal()},lang:()=>openM('lang'),
  setLang:v=>{S.lang=v;log('언어',v);closeModal();render()},
- cart:()=>{if(S.screen!=='cart')go('cart')},
+ cart:()=>{if(S.screen!=='cart')go('cart')},maxCart:()=>{closeModal(true);if(S.screen!=='cart')go('cart',{why:'목록 가득 팝업'})},
  toScan:()=>{closeModal(true);S.fail=0;go('scan')},
  toSearch:()=>{closeModal(true);S.q=[];S.kb='ko';S.shift=false;go('search')},
  mClose:()=>closeModal(),
