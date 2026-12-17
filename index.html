@@ -68,8 +68,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .bigb.gr{background:var(--g);border:1px solid var(--gb);color:var(--ink)}
 .bigb.dk{background:var(--ink);color:#fff}
 /* scan */
-.scan-t{position:absolute;left:60px;top:305px;font-size:64px;line-height:90px;font-weight:600;margin:0;white-space:nowrap}
-.kiosk{position:absolute;left:648px;top:80px;width:573px;height:720px}
+.scan-t{position:absolute;left:60px;top:224px;z-index:1;font-size:64px;line-height:90px;font-weight:600;margin:0;white-space:nowrap}
+.kiosk{position:absolute;left:380px;top:80px;width:900px;height:720px}
 /* Search Bar */
 .sbar{position:absolute;left:60px;right:60px;top:104px;height:80px;background:var(--w);border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;padding:0 24px;gap:12px;font-size:28px;line-height:34px;white-space:nowrap;overflow:hidden}
 .sbar svg{width:36px;height:36px;flex:none}
@@ -282,7 +282,7 @@ body.mod #fab{display:block}#fab.hide{opacity:.04}
     <button data-f="paper" id="fPaper">번호표 용지 부족: 꺼짐</button>
     <button data-f="reset">처음 상태로 초기화</button>
   </div>
-  <label>무입력 안내까지 <input type="number" id="fTo" min="10" max="600" value="90"> 초</label>
+
   <h4>과제 타이머</h4>
   <input type="text" id="fTask" placeholder="과제 이름 (예: 과제1 QR로 250 담기)">
   <div class="fb" style="margin-top:6px;align-items:center">
@@ -403,7 +403,7 @@ V.idle=()=>`<img class="hero" src="${IMG}hero.jpg" alt="">
 <button class="bigb gr tap" style="left:60px" data-a="toScan">${I.scan}<span>QR 스캔</span></button>
 <button class="bigb dk tap" style="left:305px" data-a="toSearch">${I.search}<span>직접 검색</span></button>`;
 
-V.scan=()=>`${subHd()}<h1 class="scan-t">기기 하단의 스캐너에<br>신발에 부착된 QR을<br>스캔해주세요</h1><img class="kiosk" src="${IMG}kiosk.jpg" alt="키오스크와 하단 스캐너">`;
+V.scan=()=>`${subHd()}<img class="kiosk" src="${IMG}scanner.jpg" alt="키오스크 왼쪽 바코드 스캐너"><h1 class="scan-t">신발에 부착된 QR을<br>바코드 스캐너에<br>스캔해주세요</h1>`;
 
 function kbRows(){
  const ko=S.shift?[['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']]:[['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']];
@@ -562,7 +562,8 @@ stage.addEventListener('click',e=>{
 ov.addEventListener('click',e=>{if(e.target===ov&&ov.querySelector('.md>.x')){log('바깥 터치로 닫기',S.modal);closeModal()}});
 
 /* ---------- inactivity ---------- */
-let idleT;function bump(){clearTimeout(idleT);idleT=setTimeout(()=>{if(S.screen!=='idle'&&S.screen!=='done'&&S.modal!=='timeout'){closeModal(true);S.edit=null;openM('timeout')}},S.toSec*1000)}
+/* 무입력 타임아웃 자동 표시 끔: 진행자 리모컨·패널의 '무입력 타임아웃' 버튼으로만 띄움 */
+function bump(){}
 addEventListener('pointerdown',bump,true);
 
 /* ---------- facilitator ---------- */
@@ -584,7 +585,7 @@ const F={scan116:()=>doScan(4),scan015:()=>doScan(2),scanOut:()=>doScan('out'),s
  hidefab:()=>{fab.classList.add('hide');fp.classList.remove('on')}};
 function toastF(m){const b=document.createElement('div');b.textContent=m;b.style.cssText='margin-top:6px;color:#00A752;font-size:12px';fp.appendChild(b);setTimeout(()=>b.remove(),2500)}
 fp.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)F[b.dataset.f]()});
-$('#fTo').onchange=e=>{S.toSec=Math.max(10,+e.target.value||60);bump();log('진행자','무입력 안내 '+S.toSec+'초')};
+
 
 function qr(seed){let x=seed,o='';const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<21;i++)for(let j=0;j<21;j++){const f=(i<7&&j<7)||(i<7&&j>13)||(i>13&&j<7);const on=f?((i%6===0||j%6===0||(i>13?i-14:i)%6===0||(j>13?j-14:j)%6===0)||((i>13?i-14:i)>1&&(i>13?i-14:i)<5&&(j>13?j-14:j)>1&&(j>13?j-14:j)<5)):r()>.5;if(on)o+=`M${j} ${i}h1v1h-1z`}return `<svg viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><path d="${o}" fill="#111"/></svg>`}
 const TAGS=[{k:4,l:'A',t:'나이키 보메로 18',c:'화이트/레몬 베넘/블랙',code:'HM6803-116'},{k:2,l:'B',t:'나이키 보메로 18',c:'포톤 더스트/블루',code:'HM6803-015'},{k:'out',l:'C',t:'나이키 보메로 18',c:'화이트/울프 그레이',code:'HM6803-100'},{k:'fail',l:'D',t:'구겨진 태그',c:'인식이 잘 안 되는 태그',code:'',cr:1}];
