@@ -126,6 +126,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .oc{position:absolute;left:844px;width:376px;background:var(--w);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
 .oc.cl{height:84px}
 .oc .tt{height:36px;display:flex;align-items:center;justify-content:space-between;width:100%;flex:none;gap:8px}
+/* 터치 영역: 타이틀 영역 + 사방 24px 여백까지 (접힌 카드는 카드 전체) */
+.oc .tt{box-sizing:content-box;width:auto;margin:-24px -24px -16px;padding:24px 24px 16px;text-align:left}
+.oc.cl .tt{margin-bottom:-24px;padding-bottom:24px}
 .oc .tt b{display:flex;align-items:center;gap:8px;font-size:28px;line-height:34px;font-weight:600;white-space:nowrap}
 .oc .tt small{font-size:20px;line-height:24px;color:var(--mut);font-weight:600}
 .pill{height:36px;border:1px solid var(--line);border-radius:999px;padding:0 12px;font-size:16px;line-height:20px;font-weight:500;color:var(--ink);background:var(--w);display:flex;align-items:center;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
@@ -268,7 +271,7 @@ body.mod #fab{display:block}#fab.hide{opacity:.04}
   <h4>상품 QR 스캔 흉내내기</h4>
   <div class="fb">
     <button class="pri" data-f="scan116">스캔 성공 · 보메로 18 화이트/레몬</button>
-    <button data-f="scan005">스캔 성공 · 블랙</button>
+    <button data-f="scan015">스캔 성공 · 포톤 더스트/블루</button>
     <button data-f="scanOut">재고 없는 상품 스캔</button>
     <button data-f="scanFail">스캔 실패</button>
   </div>
@@ -308,13 +311,13 @@ addEventListener('resize',fit);fit();
 
 /* ---------- icons ---------- */
 const I={
-back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>',
-home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg>',
-bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l1.5 1.5h-15zM10 21h4"/></svg>',
-bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V6a4 4 0 018 0v1"/></svg>',
-search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>',
-scan:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12V6a2 2 0 012-2h6M28 4h6a2 2 0 012 2v6M36 28v6a2 2 0 01-2 2h-6M12 36H6a2 2 0 01-2-2v-6M4 20h32"/></svg>',
-x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+back:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(12.5 6.5)"><path d="M16.4393 0.43934C17.0251 -0.146447 17.9746 -0.146447 18.5604 0.43934C19.146 1.02514 19.1461 1.97471 18.5604 2.56043L3.62096 17.4999L18.5604 32.4393C19.146 33.0251 19.1461 33.9747 18.5604 34.5604C17.9747 35.1461 17.0251 35.146 16.4393 34.5604L0.439317 18.5604C-0.146454 17.9747 -0.146424 17.0251 0.439317 16.4393L16.4393 0.43934Z" fill="currentColor"/></g></svg>',
+home:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(4.5 7.12)"><path d="M16.3182 1.31763C18.0755 -0.439167 20.9242 -0.43925 22.6815 1.31763L38.5604 17.1965C39.1461 17.7822 39.1459 18.7318 38.5604 19.3176C37.9746 19.9034 37.0251 19.9034 36.4393 19.3176L33.9998 16.8782V29.2571C33.9998 31.7423 31.9851 33.757 29.4998 33.7571H9.49984C7.01455 33.7571 4.99984 31.7424 4.99984 29.2571V16.8782L2.56038 19.3176C1.9746 19.9034 1.02508 19.9034 0.439289 19.3176C-0.146396 18.7318 -0.146464 17.7823 0.439289 17.1965L16.3182 1.31763ZM20.5604 3.43872C19.9747 2.85341 19.025 2.8535 18.4393 3.43872L7.99984 13.8782V29.2571C7.99984 30.0855 8.67141 30.7571 9.49984 30.7571H29.4998C30.3282 30.757 30.9998 30.0855 30.9998 29.2571V13.8782L20.5604 3.43872Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg>',
+bell:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(7.5 5.5)"><path d="M16.5 0C17.3284 0 18 0.671573 18 1.5V3.08984C24.1963 3.83092 29 9.10411 29 15.5V29H31.5C32.3284 29 33 29.6716 33 30.5C33 31.3284 32.3284 32 31.5 32H22.8223C22.7424 32.3361 22.6377 32.6666 22.5049 32.9873C22.1782 33.7759 21.7003 34.4931 21.0967 35.0967C20.4931 35.7003 19.7759 36.1782 18.9873 36.5049C18.1987 36.8315 17.3536 37 16.5 37C15.6464 37 14.8013 36.8315 14.0127 36.5049C13.2241 36.1782 12.5069 35.7003 11.9033 35.0967C11.2997 34.4931 10.8218 33.7759 10.4951 32.9873C10.3623 32.6666 10.2576 32.3361 10.1777 32H1.5C0.671573 32 -7.24234e-08 31.3284 0 30.5C7.24234e-08 29.6716 0.671573 29 1.5 29H4V15.5C4 9.10411 8.8037 3.83092 15 3.08984V1.5C15 0.671573 15.6716 0 16.5 0ZM13.3379 32C13.5094 32.3615 13.7419 32.6911 14.0254 32.9746C14.3503 33.2995 14.7357 33.5575 15.1602 33.7334C15.5848 33.9093 16.0404 34 16.5 34C16.9596 34 17.4152 33.9093 17.8398 33.7334C18.2643 33.5575 18.6497 33.2995 18.9746 32.9746C19.2581 32.6911 19.4906 32.3615 19.6621 32H13.3379ZM16.5 6C11.2533 6 7 10.2533 7 15.5V29H26V15.5C26 10.2533 21.7467 6 16.5 6Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg>',
+bag:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(6.5 6.5)"><path d="M17.5 0C22.7467 0 27 4.25329 27 9.5V10H33.5C34.3284 10 35 10.6716 35 11.5V30.5C35 32.9853 32.9853 35 30.5 35H4.5C2.01472 35 0 32.9853 0 30.5V11.5C0 10.6716 0.671573 10 1.5 10H8V9.5C8 4.25329 12.2533 0 17.5 0ZM3 30.5C3 31.3284 3.67157 32 4.5 32H30.5C31.3284 32 32 31.3284 32 30.5V13H3V30.5ZM17.5 3C13.9101 3 11 5.91015 11 9.5V10H24V9.5C24 5.91015 21.0899 3 17.5 3Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg>',
+search:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(5.5 5.5)"><path d="M16 0C24.8366 0 32 7.16344 32 16C32 19.8782 30.6197 23.4336 28.3242 26.2031L36.5605 34.4395C37.1463 35.0252 37.1463 35.9748 36.5605 36.5605C35.9748 37.1463 35.0252 37.1463 34.4395 36.5605L26.2031 28.3242C23.4336 30.6197 19.8782 32 16 32C7.16344 32 0 24.8366 0 16C0 7.16344 7.16344 0 16 0ZM16 3C8.8203 3 3 8.8203 3 16C3 23.1797 8.8203 29 16 29C23.1797 29 29 23.1797 29 16C29 8.8203 23.1797 3 16 3Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg>',
+scan:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(6.5 6.5)"><g><path d="M1.5 23C2.32843 23 3 23.6716 3 24.5V30.5C3 31.3284 3.67157 32 4.5 32H10.5C11.3284 32 12 32.6716 12 33.5C12 34.3284 11.3284 35 10.5 35H4.5C2.01472 35 0 32.9853 0 30.5V24.5C0 23.6716 0.671573 23 1.5 23Z" fill="currentColor"/><path d="M33.5 23C34.3284 23 35 23.6716 35 24.5V30.5C35 32.9853 32.9853 35 30.5 35H24.5C23.6716 35 23 34.3284 23 33.5C23 32.6716 23.6716 32 24.5 32H30.5C31.3284 32 32 31.3284 32 30.5V24.5C32 23.6716 32.6716 23 33.5 23Z" fill="currentColor"/><path d="M33.5 16C34.3284 16 35 16.6716 35 17.5C35 18.3284 34.3284 19 33.5 19H1.5C0.671573 19 0 18.3284 0 17.5C0 16.6716 0.671573 16 1.5 16H33.5Z" fill="currentColor"/><path d="M10.5 0C11.3284 0 12 0.671573 12 1.5C12 2.32843 11.3284 3 10.5 3H4.5C3.67157 3 3 3.67157 3 4.5V10.5C3 11.3284 2.32843 12 1.5 12C0.671573 12 0 11.3284 0 10.5V4.5C0 2.01472 2.01472 0 4.5 0H10.5Z" fill="currentColor"/><path d="M30.5 0C32.9853 0 35 2.01472 35 4.5V10.5C35 11.3284 34.3284 12 33.5 12C32.6716 12 32 11.3284 32 10.5V4.5C32 3.67157 31.3284 3 30.5 3H24.5C23.6716 3 23 2.32843 23 1.5C23 0.671573 23.6716 0 24.5 0H30.5Z" fill="currentColor"/></g></g></svg>',
+x:'<svg viewBox="0 0 48 48" fill="none"><g transform="translate(9.5 9.5)"><path d="M26.4393 0.43934C27.0251 -0.146447 27.9746 -0.146447 28.5604 0.43934C29.146 1.02514 29.1461 1.97471 28.5604 2.56043L16.621 14.4999L28.5604 26.4393C29.146 27.0251 29.1461 27.9747 28.5604 28.5604C27.9747 29.1461 27.0251 29.146 26.4393 28.5604L14.4999 16.621L2.56041 28.5604C1.97468 29.1461 1.0251 29.146 0.439317 28.5604C-0.146454 27.9747 -0.146424 27.0251 0.439317 26.4393L12.3788 14.4999L0.439317 2.56043C-0.146454 1.97466 -0.146424 1.02513 0.439317 0.43934C1.0251 -0.146447 1.97462 -0.146447 2.56041 0.43934L14.4999 12.3788L26.4393 0.43934Z" fill="currentColor"/></g></svg>',
 bs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
 sh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l8 9h-4.5v8h-7v-8H4z"/></svg>',
 pin:'<svg viewBox="0 0 40 50"><path d="M20 0C9 0 0 9 0 20c0 14 20 30 20 30s20-16 20-30C40 9 31 0 20 0z" fill="#00ED77"/><circle cx="20" cy="19" r="6.5" fill="#0b6b3a"/></svg>'
@@ -473,6 +476,7 @@ const MODALS={
  busy:(next)=>M('이 신발은 다른 고객이<br>신어보고 있는 중이에요','요청은 할 수 있지만 대기 시간이<br>약 10분 더 길어질 수 있어요',B('ol','mClose','취소')+B('dk','busyOk','그대로 담기',next)),
  del:(i)=>{const it=S.cart[i],c=COLORS[it.ci];return M('해당 상품을 신어볼 신발에서<br>삭제하시겠어요?',`${PROD.name}<br>${c.name} | ${it.size}`,B('ol','mClose','취소')+B('dk','delOk','삭제',i))},
  paper:()=>M('번호표 용지가 떨어졌어요','요청은 정상적으로 접수되었어요<br>다음 화면에 나오는 대기 번호를 기억해주세요',B('dk','paperOk','확인')),
+ homeAsk:()=>M('처음 화면으로 돌아가시겠어요?','카트에 들어있는 상품이 모두 삭제 돼요',B('ol','mClose','취소')+B('dk','homeOk','처음으로')),
  timeout:()=>M('계속 이용하시나요?',`<span id="toN">15</span>초 뒤 피팅 예정 리스트가 초기화 되고<br>처음 화면으로 돌아가요`,B('ol','toHome','처음으로')+B('dk','mClose','계속하기'))
 };
 function openM(name,arg){modal(MODALS[name](arg),name);if(name==='timeout')startTo()}
@@ -509,7 +513,7 @@ function doSearch(q){q=q.trim();if(!q)return;const n=norm(q);S.lastQ=q;
  log('검색',`"${q}" → ${S.res.length}건`);go('results')}
 
 const A={
- back,home:()=>home('처음으로 버튼'),staff:()=>openM('staff'),staffCancel:()=>{log('직원호출','취소');closeModal()},lang:()=>openM('lang'),
+ back,home:()=>{if(S.cart.length)openM('homeAsk');else home('처음으로 버튼')},homeOk:()=>home('처음으로 버튼 · 확인'),staff:()=>openM('staff'),staffCancel:()=>{log('직원호출','취소');closeModal()},lang:()=>openM('lang'),
  setLang:v=>{S.lang=v;log('언어',v);closeModal();render()},
  cart:()=>{if(S.screen!=='cart')go('cart')},
  toScan:()=>{closeModal(true);S.fail=0;go('scan')},
@@ -565,10 +569,10 @@ addEventListener('pointerdown',bump,true);
 const fp=$('#fp'),fab=$('#fab');
 fab.onclick=()=>fp.classList.toggle('on');
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
- if(k==='`')fp.classList.toggle('on');else if(k==='s')doScan(4);else if(k==='f')doScan('fail');else if(k==='o')doScan('out');else if(k==='b')doScan(0)});
+ if(k==='`')fp.classList.toggle('on');else if(k==='s')doScan(4);else if(k==='f')doScan('fail');else if(k==='o')doScan('out');else if(k==='b')doScan(2)});
 let task=null,taskT;
 function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-const F={scan116:()=>doScan(4),scan005:()=>doScan(0),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
+const F={scan116:()=>doScan(4),scan015:()=>doScan(2),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
  timeout:()=>{if(S.screen==='idle'){toast('대기 화면에서는 타임아웃이 뜨지 않아요');return}closeModal(true);S.edit=null;openM('timeout')},
  paper:()=>{S.paper=!S.paper;$('#fPaper').textContent='번호표 용지 부족: '+(S.paper?'켜짐':'꺼짐');$('#fPaper').classList.toggle('on',S.paper);log('진행자','용지 부족 '+(S.paper?'켜짐':'꺼짐'))},
  reset:()=>{S.waitNo=903;home('진행자 초기화')},
@@ -583,7 +587,7 @@ fp.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)F[b.da
 $('#fTo').onchange=e=>{S.toSec=Math.max(10,+e.target.value||60);bump();log('진행자','무입력 안내 '+S.toSec+'초')};
 
 function qr(seed){let x=seed,o='';const r=()=>(x=(x*9301+49297)%233280)/233280;for(let i=0;i<21;i++)for(let j=0;j<21;j++){const f=(i<7&&j<7)||(i<7&&j>13)||(i>13&&j<7);const on=f?((i%6===0||j%6===0||(i>13?i-14:i)%6===0||(j>13?j-14:j)%6===0)||((i>13?i-14:i)>1&&(i>13?i-14:i)<5&&(j>13?j-14:j)>1&&(j>13?j-14:j)<5)):r()>.5;if(on)o+=`M${j} ${i}h1v1h-1z`}return `<svg viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><path d="${o}" fill="#111"/></svg>`}
-const TAGS=[{k:4,l:'A',t:'나이키 보메로 18',c:'화이트/레몬 베넘/블랙',code:'HM6803-116'},{k:0,l:'B',t:'나이키 보메로 18',c:'블랙/블랙',code:'HM6803-005'},{k:'out',l:'C',t:'나이키 보메로 18',c:'화이트/울프 그레이',code:'HM6803-100'},{k:'fail',l:'D',t:'구겨진 태그',c:'인식이 잘 안 되는 태그',code:'',cr:1}];
+const TAGS=[{k:4,l:'A',t:'나이키 보메로 18',c:'화이트/레몬 베넘/블랙',code:'HM6803-116'},{k:2,l:'B',t:'나이키 보메로 18',c:'포톤 더스트/블루',code:'HM6803-015'},{k:'out',l:'C',t:'나이키 보메로 18',c:'화이트/울프 그레이',code:'HM6803-100'},{k:'fail',l:'D',t:'구겨진 태그',c:'인식이 잘 안 되는 태그',code:'',cr:1}];
 $('#tags').innerHTML=TAGS.map((g,i)=>`<button class="tag${g.cr?' crumple':''}" data-t="${i}">${qr(i*977+31)}<div><b>태그 ${g.l}</b><span>${g.t}</span><small>${g.c}${g.code?' · '+g.code:''}</small></div></button>`).join('');
 $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const g=TAGS[+b.dataset.t];const m=$('#scanmsg');
  if(S.screen==='done'||S.modal==='timeout'){m.textContent='지금 화면에서는 스캔할 수 없어요';return}
@@ -626,7 +630,7 @@ function pub(topic,obj,room){return Relay.pub(room||ROOM,topic.replace('-',''),o
 if(ROOM&&!MODE.console){
  const seen=new Set();let lastSig='';
  let ack='';const status=force=>{const sig=[S.screen,S.cart.length,S.modal||'',S.paper].join('|');if(!force&&sig===lastSig)return;lastSig=sig;pub('-s',{pid:MODE.pid||'(번호 없음)',screen:SN[S.screen],cart:S.cart.length,modal:S.modal||'',paper:S.paper,ack,t:Date.now()}).then(c=>{if(c!==200)ph('ut_relay_send_fail',{code:c})})};
- const RUN={scanA:()=>doScan(4),scanB:()=>doScan(0),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
+ const RUN={scanA:()=>doScan(4),scanB:()=>doScan(2),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
   timeout:()=>F.timeout(),paperOn:()=>{S.paper=true},paperOff:()=>{S.paper=false},reset:()=>{S.waitNo=903;home('진행자 원격 초기화')},ping:()=>{}};
  let opened=0,errs=0;
  Relay.sub(ROOM,'c',m=>{if(!m||seen.has(m.id)||!RUN[m.cmd])return;seen.add(m.id);
@@ -661,7 +665,7 @@ if(MODE.console){
  <div class="box"><b>2. 연결 상태</b><div id="st" style="margin-top:10px"><i></i>참가자 연결을 기다리는 중</div><div id="rs" class="sub" style="margin:8px 0 0">중계 서버 연결 중…</div><div id="warn" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:#FFE9E9;color:#B00020;font-weight:600"></div><button id="ping" style="margin-top:10px">참가자 연결 확인</button></div>
  <div class="box"><b>3. 참가자 화면 조작</b> <span class="sub">(단축키 S·B·O·F)</span><div class="cmds" style="margin-top:12px">
   <button class="ok" data-c="scanA">S · 스캔 성공<small>보메로 18 화이트/레몬 (HM6803-116)</small></button>
-  <button class="ok" data-c="scanB">B · 스캔 성공<small>보메로 18 블랙 (HM6803-005)</small></button>
+  <button class="ok" data-c="scanB">B · 스캔 성공<small>보메로 18 포톤 더스트/블루 (HM6803-015)</small></button>
   <button data-c="scanOut">O · 재고 없는 상품 스캔<small>"재고가 없어요" 토스트</small></button>
   <button class="ng" data-c="scanFail">F · 스캔 실패<small>3번 연속이면 실패 모달</small></button>
   <button data-c="timeout">무입력 타임아웃 띄우기<small>"계속 이용하시나요?" 모달</small></button>
