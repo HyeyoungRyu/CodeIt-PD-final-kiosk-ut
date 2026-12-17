@@ -592,26 +592,52 @@ addEventListener('resize',fit);fit();
 if(!MODE.console){try{render()}catch(err){reportErr(err)}}
 function reportErr(err){const m=(err&&err.message||String(err))+' '+((err&&err.stack||'').split('\n')[1]||'');let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:999;max-width:70vw;background:#B00020;color:#fff;font:13px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap';document.body.appendChild(b)}b.textContent='[프로토타입 오류] '+m;try{window.posthog&&window.UT_CONFIG.posthogKey&&window.posthog.capture('ut_js_error',{message:m})}catch(_){}}
 try{
-/* ---------- remote control (participant side, via ntfy.sh) ---------- */
-const RELAY=((QS.get('relay')||'').match(/^https:\/\/[A-Za-z0-9.-]+$/)||['https://ntfy.sh'])[0];
-const NTFY=RELAY+'/kut-';
-function pub(topic,obj,room){return fetch(NTFY+(room||ROOM)+topic,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.status).catch(()=>0)}
+/* ---------- remote control relay ----------
+   기본: HiveMQ 공개 MQTT 브로커(WebSocket). ntfy.sh가 다른 사이트에서의 발행(POST)을 CORS로 막아서 교체함.
+   ?relay=https://호스트 를 주면 예전 ntfy 방식으로 동작. */
+const RELAY_Q=(QS.get('relay')||'').match(/^https:\/\/[A-Za-z0-9.-]+$/);
+const RELAY=RELAY_Q?RELAY_Q[0]:'wss://broker.hivemq.com:8884/mqtt';
+const RELAY_NAME=RELAY.replace(/^(https|wss):\/\//,'').replace(/[:/].*$/,'');
+const RELAY_PARAM=RELAY_Q?'&relay='+encodeURIComponent(RELAY):'';
+const Relay=RELAY_Q?(()=>{const N=RELAY+'/kut-';return{
+  pub:(room,t,obj)=>fetch(N+room+'-'+t,{method:'POST',body:JSON.stringify(obj)}).then(r=>r.status).catch(()=>0),
+  sub:(room,t,on,h)=>{const es=new EventSource(N+room+'-'+t+'/sse');es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}on(m)};es.onopen=()=>h.open&&h.open();es.onerror=()=>h.err&&h.err()}}})()
+:(()=>{ /* 최소 MQTT 3.1.1 클라이언트 (QoS 0) */
+  const te=new TextEncoder(),td=new TextDecoder();let ws=null,ok=false,buf=new Uint8Array(0),pid=1,ka=null,tries=0;const subs={},waiters=[],hooks=[];
+  const str=x=>{const b=te.encode(x);return[b.length>>8,b.length&255,...b]};
+  const pkt=(h,body)=>{const len=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n)d|=128;len.push(d)}while(n);return new Uint8Array([h,...len,...body])};
+  const subPkt=tp=>{pid=pid%65000+1;return pkt(0x82,[pid>>8,pid&255,...str(tp),0])};
+  const connect=()=>{try{ws=new WebSocket(RELAY,'mqtt')}catch(_){return retry()}ws.binaryType='arraybuffer';
+   ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('kut-'+Math.random().toString(36).slice(2,12))]));
+   ws.onmessage=e=>{const a=new Uint8Array(e.data),nb=new Uint8Array(buf.length+a.length);nb.set(buf);nb.set(a,buf.length);buf=nb;parse()};
+   ws.onclose=()=>{const was=ok;ok=false;clearInterval(ka);hooks.forEach(h=>h.err&&h.err(was));retry()};ws.onerror=()=>{}};
+  const retry=()=>setTimeout(connect,Math.min(8000,500*2**Math.min(tries++,4)));
+  const parse=()=>{for(;;){if(buf.length<2)return;let m=1,n=0,i=1,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);if(buf.length<i+n)return;
+   const h=buf[0],b=buf.slice(i,i+n);buf=buf.slice(i+n);const ty=h>>4;
+   if(ty===2){if(b[1]!==0){ws.close();continue}ok=true;tries=0;ka=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]))}catch(_){}},30000);Object.keys(subs).forEach(tp=>ws.send(subPkt(tp)));waiters.splice(0).forEach(f=>f());hooks.forEach(x=>x.open&&x.open())}
+   else if(ty===3){const tl=(b[0]<<8)|b[1],tp=td.decode(b.slice(2,2+tl));let o=2+tl;if((h>>1)&3)o+=2;let msg;try{msg=JSON.parse(td.decode(b.slice(o)))}catch(_){continue}(subs[tp]||[]).forEach(f=>f(msg))}}};
+  const ready=()=>ok?Promise.resolve(true):new Promise(r=>{const t=setTimeout(()=>r(false),6000);waiters.push(()=>{clearTimeout(t);r(true)})});
+  connect();
+  return{
+   pub:(room,t,obj,retain)=>ready().then(y=>{if(!y)return 0;try{ws.send(pkt(retain?0x31:0x30,[...str('kut/'+room+'/'+t),...te.encode(JSON.stringify(obj))]));return 200}catch(_){return 0}}),
+   sub:(room,t,on,h)=>{const tp='kut/'+room+'/'+t;(subs[tp]=subs[tp]||[]).push(on);hooks.push(h||{});if(ok){ws.send(subPkt(tp));h&&h.open&&h.open()}}};
+})();
+function pub(topic,obj,room){return Relay.pub(room||ROOM,topic.replace('-',''),obj)}
 if(ROOM&&!MODE.console){
  const seen=new Set();let lastSig='';
  let ack='';const status=force=>{const sig=[S.screen,S.cart.length,S.modal||'',S.paper].join('|');if(!force&&sig===lastSig)return;lastSig=sig;pub('-s',{pid:MODE.pid||'(번호 없음)',screen:SN[S.screen],cart:S.cart.length,modal:S.modal||'',paper:S.paper,ack,t:Date.now()}).then(c=>{if(c!==200)ph('ut_relay_send_fail',{code:c})})};
  const RUN={scanA:()=>doScan(4),scanB:()=>doScan(0),scanOut:()=>doScan('out'),scanFail:()=>doScan('fail'),
   timeout:()=>F.timeout(),paperOn:()=>{S.paper=true},paperOff:()=>{S.paper=false},reset:()=>{S.waitNo=903;home('진행자 원격 초기화')},ping:()=>{}};
- const es=new EventSource(NTFY+ROOM+'-c/sse');
- es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}if(!m||seen.has(m.id)||!RUN[m.cmd])return;seen.add(m.id);
-  if(m.cmd!=='ping')log('원격 명령',m.cmd);ph('ut_remote',{cmd:m.cmd});ack=m.id;RUN[m.cmd]();status(true)};
- let opened=0;es.onopen=()=>{if(!opened){opened=1;ph('ut_relay_open',{relay:RELAY})}status(true)};
- let errs=0;es.onerror=()=>{if(errs++<3)ph('ut_relay_error',{relay:RELAY,state:es.readyState})};
+ let opened=0,errs=0;
+ Relay.sub(ROOM,'c',m=>{if(!m||seen.has(m.id)||!RUN[m.cmd])return;seen.add(m.id);
+  if(m.cmd!=='ping')log('원격 명령',m.cmd);ph('ut_remote',{cmd:m.cmd});ack=m.id;RUN[m.cmd]();status(true)},
+  {open:()=>{if(!opened){opened=1;ph('ut_relay_open',{relay:RELAY_NAME})}status(true)},err:()=>{if(errs++<3)ph('ut_relay_error',{relay:RELAY_NAME})}});
  setInterval(()=>status(false),1500);
 }
 /* ---------- moderator console ---------- */
 if(MODE.console){
  const code=ROOM||Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
- if(!ROOM)history.replaceState(null,'','?console=1&room='+code+(RELAY!=='https://ntfy.sh'?'&relay='+encodeURIComponent(RELAY):''));
+ if(!ROOM)history.replaceState(null,'','?console=1&room='+code+RELAY_PARAM);
  document.body.className='';document.getElementById('wrap').remove();document.getElementById('tray').remove();
  const base=location.origin+location.pathname;
  const C=document.createElement('div');C.id='con';
@@ -646,23 +672,21 @@ if(MODE.console){
  <div class="box"><b>보낸 명령</b><div id="clog"></div></div>`;
  document.body.appendChild(C);document.body.style.overflow='auto';
  const pl=C.querySelector('#plink'),pidI=C.querySelector('#pid'),st=C.querySelector('#st'),cl=C.querySelector('#clog');
- const mk=()=>pl.textContent=`${base}?room=${code}&pid=${encodeURIComponent(pidI.value.trim()||'P01')}${RELAY!=='https://ntfy.sh'?'&relay='+encodeURIComponent(RELAY):''}`;pidI.oninput=mk;mk();
+ const mk=()=>pl.textContent=`${base}?room=${code}&pid=${encodeURIComponent(pidI.value.trim()||'P01')}${RELAY_PARAM}`;pidI.oninput=mk;mk();
  C.querySelector('#cp').onclick=async e=>{try{await navigator.clipboard.writeText(pl.textContent);e.target.textContent='복사됨'}catch(_){const r=document.createRange();r.selectNodeContents(pl);getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='선택됨, Ctrl+C'}setTimeout(()=>e.target.textContent='복사',1500)};
  const rs=C.querySelector('#rs'),warn=C.querySelector('#warn');
  const W=t=>{warn.style.display=t?'block':'none';warn.textContent=t||''};
- const MEAN={0:'중계 서버(ntfy.sh)에 접속하지 못했어요. 회사·학교 네트워크나 광고 차단 확장이 막고 있을 수 있어요.',429:'요청이 너무 많아 중계 서버가 잠시 막았어요(429). 1~2분 뒤 다시 시도하고, am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.',403:'중계 서버가 이 IP를 거부했어요(403). am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.'};
+ const MEAN={0:`중계 서버(${RELAY_NAME})에 접속하지 못했어요. 회사·학교 네트워크나 광고 차단 확장이 막고 있을 수 있어요.`,429:'요청이 너무 많아 중계 서버가 잠시 막았어요(429). 1~2분 뒤 다시 시도하고, am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.',403:'중계 서버가 이 IP를 거부했어요(403). am-i-banned.ntfy.sh 에서 차단 여부를 확인하세요.'};
  const pend={};
  const L=(t,id)=>{const d=document.createElement('div');d.textContent=new Date().toTimeString().slice(0,8)+'  '+t+(id?'  … 전달 중':'');cl.prepend(d);if(id){pend[id]={d,t};setTimeout(()=>{if(pend[id]){d.textContent=d.textContent.replace('… 전달 중','⚠ 참가자 응답 없음');d.style.color='#B00020'}},6000)}};
  const send=(cmd,label)=>{const id=Math.random().toString(36).slice(2)+Date.now();if(label)L(label,id);pub('-c',{cmd,id},code).then(c=>{if(c===200){W('')}else{W(`명령을 보내지 못했어요. ${MEAN[c]||'응답 코드 '+c}`);if(pend[id]){pend[id].d.textContent=pend[id].d.textContent.replace('… 전달 중','✕ 전송 실패');pend[id].d.style.color='#B00020';delete pend[id]}}})};
  C.querySelector('#ping').onclick=()=>{st.className='';st.lastChild.textContent='참가자 응답을 기다리는 중…';send('ping')};
  C.querySelector('.cmds').onclick=e=>{const b=e.target.closest('[data-c]');if(b)send(b.dataset.c,b.firstChild.textContent.trim())};
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const m={s:'scanA',b:'scanB',o:'scanOut',f:'scanFail'}[e.key.toLowerCase()];if(m)C.querySelector(`[data-c=${m}]`).click()});
- const es=new EventSource(NTFY+code+'-s/sse');
- es.onopen=()=>{rs.textContent='중계 서버 연결됨 ('+RELAY.replace('https://','')+')';rs.style.color='#00A752'};
- es.onerror=()=>{rs.textContent='중계 서버 연결이 끊겨 다시 시도하는 중… 계속되면 네트워크나 광고 차단 확장을 확인하세요';rs.style.color='#B00020'};
- es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(_){return}if(!m)return;st.className='on';
+ Relay.sub(code,'s',m=>{if(!m)return;st.className='on';
   if(m.ack&&pend[m.ack]){pend[m.ack].d.textContent=pend[m.ack].d.textContent.replace('… 전달 중','✓ 참가자 화면에 반영됨');pend[m.ack].d.style.color='#00A752';delete pend[m.ack]}
-  st.lastChild.textContent=`연결됨 (${new Date().toTimeString().slice(0,8)} 기준) · ${m.pid} · 화면: ${m.screen} · 담은 신발 ${m.cart}켤레${m.modal?' · 모달: '+m.modal:''}${m.paper?' · 용지 부족 켜짐':''}`};
+  st.lastChild.textContent=`연결됨 (${new Date().toTimeString().slice(0,8)} 기준) · ${m.pid} · 화면: ${m.screen} · 담은 신발 ${m.cart}켤레${m.modal?' · 모달: '+m.modal:''}${m.paper?' · 용지 부족 켜짐':''}`},
+  {open:()=>{rs.textContent='중계 서버 연결됨 ('+RELAY_NAME+')';rs.style.color='#00A752'},err:()=>{rs.textContent='중계 서버 연결이 끊겨 다시 시도하는 중… 계속되면 네트워크나 광고 차단 확장을 확인하세요';rs.style.color='#B00020'}});
  setTimeout(()=>send('ping'),800);
 }
 }catch(err){reportErr(err)}
