@@ -43,13 +43,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .logo{width:240px;height:34px;object-fit:contain;mix-blend-mode:multiply}
 /* CTA Button h60 pill · Title/1 28 SemiBold */
 .btn{height:60px;border-radius:999px;font-size:28px;line-height:34px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;border:0}
-.btn .num{font-weight:400}
+.btn .num{font-weight:400!important}
 .gr{background:var(--g);border:1px solid var(--gb);color:var(--ink)}.gr .num{color:var(--mut)}
 .gr:active{background:var(--gp);border-color:var(--gbp);opacity:1}
 .dk{background:var(--ink);color:#fff}.dk .num{color:var(--line)}
 .dk:active{background:#454749;opacity:1}
 .ol{background:var(--w);border:2px solid var(--ink);color:var(--ink)}
 .ol:active{background:var(--bg);opacity:1}
+.ol.line{background:transparent}.ol.line:active{background:rgba(0,0,0,.04)}
 .gr.dis,.dk.dis{background:var(--wr);border-color:var(--wr);color:var(--mut)}
 .gr.dis .num,.dk.dis .num{color:var(--line)}
 .ol.dis{border-color:var(--line);color:var(--line)}
@@ -407,7 +408,7 @@ V.idle=()=>`<img class="hero" src="${IMG}hero.jpg" alt="">
 <button class="bigb gr tap" style="top:510px" data-a="toScan">${I.scan}<span>QR 스캔</span><small>신발에 있는 QR을 스캔해요</small></button>
 <button class="bigb dk tap" style="top:634px" data-a="toSearch">${I.search}<span>직접 검색</span><small>제품명·코드로 직접 검색해요</small></button>`;
 
-V.scan=()=>`${subHd()}<img class="kiosk" src="${IMG}scan_kiosk.jpg" alt="키오스크 화면 오른쪽 바코드 스캐너"><h1 class="scan-t">신발에 있는 QR을<br>오른쪽 스캐너에<br>스캔해주세요</h1><button class="btn ol tap scan-btn" data-a="toSearch">직접 검색</button>`;
+V.scan=()=>`${subHd()}<img class="kiosk" src="${IMG}scan_kiosk.jpg" alt="키오스크 화면 오른쪽 바코드 스캐너"><h1 class="scan-t">신발에 있는 QR을<br>오른쪽 스캐너에<br>스캔해주세요</h1><button class="btn ol line tap scan-btn" data-a="toSearch">직접 검색</button>`;
 
 function kbRows(){
  const ko=S.shift?[['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']]:[['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']];
@@ -447,7 +448,7 @@ V.detail=()=>{const d=S.d,c=COLORS[d.ci],ok=!!d.size,cOpen=d.panel==='color';
  <div class="dinfo">${bcH(PROD.brand,c.code)}<h1>${PROD.name}</h1><div class="p">${won(c.price)}<span>원</span></div></div>
  <div class="dimg">${bigImg(c)}</div>
  ${ocard('color',cOpen,d,0,`top:120px;height:${cOpen?460:84}px`)}${ocard('size',!cOpen,d,0,`top:${cOpen?596:220}px;height:${cOpen?84:460}px`)}
- <div class="ft"><button class="btn ol tap" style="width:215px" data-a="explore">다른 신발 찾기</button><div class="ra"><div class="sum"><span>컬러<b>${c.name}</b></span>${d.size?`<span>사이즈<b>${d.size}</b></span>`:''}</div><div class="bts"><button class="btn dk${ok?'':' dis'} tap" style="width:140px" data-a="add">담기</button><button class="btn gr${ok?'':' dis'} tap" style="width:220px" data-a="tryNow">바로 신어보기</button></div></div></div>`};
+ <div class="ft"><button class="btn ol line tap" style="width:215px" data-a="explore">다른 신발 찾기</button><div class="ra"><div class="sum"><span>컬러<b>${c.name}</b></span>${d.size?`<span>사이즈<b>${d.size}</b></span>`:''}</div><div class="bts"><button class="btn dk${ok?'':' dis'} tap" style="width:140px" data-a="add">담기</button><button class="btn gr${ok?'':' dis'} tap" style="width:220px" data-a="tryNow">바로 신어보기</button></div></div></div>`};
 
 V.cart=()=>{const x=[60,452,844];let h=subHd();
  S.cart.forEach((it,i)=>{const c=COLORS[it.ci];h+=`<div class="cc" style="left:${x[i]}px"><div class="im">${cardImg(c)}</div><div class="in">${bcH(PROD.brand,PROD.name)}<div class="cs"><div>${c.name}</div><div>${it.size}</div></div></div><div class="bt"><button class="cb tap" data-a="del" data-v="${i}">삭제</button><button class="cb tap" data-a="opt" data-v="${i}">옵션 변경</button></div></div>`});
@@ -458,8 +459,8 @@ let doneT,doneN=30;
 V.done=()=>`<div class="hd"><div class="l"><button class="hb tap" data-a="staff">${I.bell}직원호출</button></div><img class="logo" style="height:35px" src="${IMG}logo_done.png" alt="ABC-MART GRAND STAGE"></div>
 <div class="dl"><div class="tk"><div class="nt"><div class="a">대기번호</div><div class="n">${S.waitNo}</div></div><div class="c">대기인원 2명<i></i>대기시간 3분</div></div>
 <div class="dmsg">신어볼 신발을 준비해드릴게요.<br>번호표를 챙기고 픽업 존으로 이동해주세요.</div>
-<button class="btn dk tap" data-a="doneHome">처음으로<span class="num" id="dn">${doneN}</span></button></div>
-<img class="map" src="${IMG}map_pickup.jpg" alt="매장 안내도: 현재 위치에서 픽업 존까지">`;
+<button class="btn dk tap" data-a="doneHome"><span style="font-weight:600">처음으로</span><span class="num" id="dn">${doneN}</span></button></div>
+<img class="map" src="${IMG}map_pickup_2x.png" alt="매장 안내도: 현재 위치에서 픽업 존까지">`;
 function render(){scr.innerHTML=V[S.screen]();S.kbIn=0;
  clearInterval(doneT);if(S.screen==='done'){doneN=30;doneT=setInterval(()=>{doneN--;const e=$('#dn');if(e)e.textContent=doneN;if(doneN<=0){clearInterval(doneT);S.waitNo++;home('요청 완료 후 자동 복귀')}},1000)}}
 
@@ -472,7 +473,7 @@ const B=(cls,act,txt,v='')=>`<button class="btn ${cls} tap" data-a="${act}" data
 const MODALS={
  staff:()=>M('도움을 드릴 직원이<br>지금 가고 있어요','현재 위치에서 잠시 기다려주세요',B('ol','staffCancel','호출 취소')+B('dk','mClose','확인')),
  lang:()=>`<div class="md"><button class="x tap" data-a="mClose">${I.x}</button><div class="ta"><h2>Select language</h2></div><div class="lg">${[['ko','한국어'],['en','English'],['ja','日本語'],['zh','中文']].map(([k,t])=>`<button class="lb tap" data-a="setLang" data-v="${k}"><i class="fl">${FL[k]}</i><span>${t}</span></button>`).join('')}</div></div>`,
- explore:()=>M('어떤 방법으로 탐색할까요?','상품 QR 스캔은<br>현재 화면에서도 할 수 있어요',B('ol','toScan','QR 스캔')+B('dk','toSearch','직접 검색'),1),
+ explore:()=>M('다른 신발 찾는 방법을<br>선택해주세요','신발의 QR 스캔은<br>현재 화면에서도 할 수 있어요.',B('ol','toScan','QR 스캔')+B('dk','toSearch','직접 검색'),1),
  scanFail:()=>M('QR 스캔에 실패했어요','태그를 평평하게 펴서 다시 시도하시거나<br>상품명 · 제품 번호로 직접 검색해보세요',B('ol','staff','직원 호출')+B('dk','toSearch','직접 검색'),1),
  empty:()=>M('신어볼 신발이 없어요','최소 1개 이상의 상품을 담아주세요',B('dk','mClose','확인')),
  max:()=>M('신어볼 신발 목록이<br>가득 찼어요','목록에서 상품을 삭제한 뒤<br>다시 담아주세요.',B('ol','mClose','닫기')+B('dk','maxCart','신발 목록 확인')),
