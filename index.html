@@ -62,14 +62,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .idle-l{position:absolute;left:60px;top:140px;width:529px}
 .idle-l h1{font-size:64px;line-height:90px;margin:0;font-weight:600}
 .idle-l p{font-size:40px;line-height:56px;font-weight:600;margin:16px 0 0}
-.bigb{position:absolute;top:512px;width:229px;height:228px;border-radius:16px;overflow:hidden}
-.bigb svg{position:absolute;left:24px;top:24px;width:48px;height:48px}
-.bigb span{position:absolute;right:24px;bottom:24px;font-size:32px;line-height:42px;font-weight:600}
+.bigb{position:absolute;left:60px;width:520px;height:106px;border-radius:16px;overflow:hidden;display:flex;align-items:center;gap:12px;padding:0 24px;text-align:left}
+.bigb svg{width:36px;height:36px;flex:none}
+.bigb span{font-size:32px;line-height:42px;font-weight:600;white-space:nowrap}
+.bigb small{margin-left:auto;font-size:20px;line-height:24px;font-weight:400;white-space:nowrap}
 .bigb.gr{background:var(--g);border:1px solid var(--gb);color:var(--ink)}
 .bigb.dk{background:var(--ink);color:#fff}
 /* scan */
-.scan-t{position:absolute;left:60px;top:224px;z-index:1;font-size:64px;line-height:90px;font-weight:600;margin:0;white-space:nowrap}
-.kiosk{position:absolute;left:380px;top:80px;width:900px;height:720px}
+.scan-btn{position:absolute;left:60px;top:557px;width:278px;z-index:1}
+.scan-t{position:absolute;left:60px;top:263px;z-index:1;font-size:64px;line-height:90px;font-weight:600;margin:0;white-space:nowrap}
+.kiosk{position:absolute;left:620px;top:80px;width:660px;height:720px}
 /* Search Bar */
 .sbar{position:absolute;left:60px;right:60px;top:104px;height:80px;background:var(--w);border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;padding:0 24px;gap:12px;font-size:28px;line-height:34px;white-space:nowrap;overflow:hidden}
 .sbar svg{width:36px;height:36px;flex:none}
@@ -113,6 +115,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .nm{font-size:24px;line-height:30px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr{display:flex;align-items:flex-end;gap:8px;font-size:28px;line-height:34px;font-weight:600;white-space:nowrap}
 .pr s{font-size:20px;line-height:24px;color:var(--line);font-weight:400}
+.card .nm{font-size:28px;line-height:34px;font-weight:600}
+.card .pr{font-size:24px;line-height:30px}
 /* detail */
 .dbg{background:linear-gradient(176deg,#E2E2E5 -1.6%,#F0F0F3 99%)}
 .dinfo{position:absolute;left:60px;top:120px;display:flex;flex-direction:column;gap:8px}
@@ -400,10 +404,10 @@ const V={};
 V.idle=()=>`<img class="hero" src="${IMG}hero.jpg" alt="">
 <div class="hd nob" style="width:640px"><div class="l"><button class="hb tap" data-a="staff">${I.bell}직원호출</button><button class="hb tap" data-a="lang"><span class="flag">${FL[S.lang]}</span>Language</button></div></div>
 <div class="idle-l"><h1>신어보고 싶은 신발<br>여기서 요청하세요</h1><p>Request your size here</p></div>
-<button class="bigb gr tap" style="left:60px" data-a="toScan">${I.scan}<span>QR 스캔</span></button>
-<button class="bigb dk tap" style="left:305px" data-a="toSearch">${I.search}<span>직접 검색</span></button>`;
+<button class="bigb gr tap" style="top:510px" data-a="toScan">${I.scan}<span>QR 스캔</span><small>신발에 있는 QR을 스캔해요</small></button>
+<button class="bigb dk tap" style="top:634px" data-a="toSearch">${I.search}<span>직접 검색</span><small>제품명·코드로 직접 검색해요</small></button>`;
 
-V.scan=()=>`${subHd()}<img class="kiosk" src="${IMG}scanner.jpg" alt="키오스크 왼쪽 바코드 스캐너"><h1 class="scan-t">신발에 부착된 QR을<br>바코드 스캐너에<br>스캔해주세요</h1>`;
+V.scan=()=>`${subHd()}<img class="kiosk" src="${IMG}scan_kiosk.jpg" alt="키오스크 화면 오른쪽 바코드 스캐너"><h1 class="scan-t">신발에 있는 QR을<br>오른쪽 스캐너에<br>스캔해주세요</h1><button class="btn ol tap scan-btn" data-a="toSearch">직접 검색</button>`;
 
 function kbRows(){
  const ko=S.shift?[['ㅃ','ㅉ','ㄸ','ㄲ','ㅆ','ㅛ','ㅕ','ㅑ','ㅒ','ㅖ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']]:[['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ','ㅐ','ㅔ'],['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],['ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ',',','.']];
@@ -428,7 +432,7 @@ const HIRES=['005','101','015','006','116','002','400','300','100','102'];
 const cardImg=c=>`<img src="${IMG}c${c.code.slice(-3)}.jpg" alt="">`;
 const prodImg=c=>c.big?`<img src="${IMG+c.big}.jpg" alt=""${c.big==='p116_big'?' class="wide"':''}>`:thImg(c).replace('<img','<img class="sm"');
 V.results=()=>{const q=S.lastQ;const hd=`${subHd()}<button class="sbar tap" data-a="editQ" style="text-align:left">${I.search}<div class="tx"><span class="q">'${esc(q)}'</span><span class="cnt">검색 결과 ${S.res.length}건</span></div></button>`;
- if(!S.res.length)return hd+`<div class="chips">${chipsHTML(POP,'sugPick')}</div><div class="nores"><h2>'${esc(q)}'에 대한 검색 결과가 없습니다</h2><p>검색어의 철자나 띄어쓰기가 정확한지 확인해주시거나<br>신발 태그의 QR을 하단 스캐너에 스캔해 주세요.</p></div>`;
+ if(!S.res.length)return hd+`<div class="chips">${chipsHTML(POP,'sugPick')}</div><div class="nores"><h2>'${esc(q)}'에 대한 검색 결과가 없습니다</h2><p>검색어의 철자나 띄어쓰기가 정확한지 확인해주시거나<br>신발에 있는 QR을 오른쪽 스캐너에 스캔해 주세요.</p></div>`;
  return hd+`<div class="grid">${S.res.map(ci=>{const c=COLORS[ci];return `<button class="card tap" data-a="pick" data-v="${ci}"><div class="im">${cardImg(c)}</div><div class="in">${bcH(PROD.brand,c.code)}<div class="nm">${PROD.name}</div><div class="pr">${won(c.price)} 원${c.price<PROD.orig?`<s>${won(PROD.orig)} 원</s>`:''}</div></div></button>`}).join('')}</div>`};
 
 function colorGrid(sel,act){return `<div class="og">${COLORS.map((c,i)=>`<button class="th tap${i===sel?' sel':''}${c.out?' out':''}" data-a="${act}" data-v="${i}">${thImg(c)}</button>`).join('')}</div>`}
@@ -443,21 +447,21 @@ V.detail=()=>{const d=S.d,c=COLORS[d.ci],ok=!!d.size,cOpen=d.panel==='color';
  <div class="dinfo">${bcH(PROD.brand,c.code)}<h1>${PROD.name}</h1><div class="p">${won(c.price)}<span>원</span></div></div>
  <div class="dimg">${bigImg(c)}</div>
  ${ocard('color',cOpen,d,0,`top:120px;height:${cOpen?460:84}px`)}${ocard('size',!cOpen,d,0,`top:${cOpen?596:220}px;height:${cOpen?84:460}px`)}
- <div class="ft"><button class="hb tap" data-a="explore">${I.search}다른 상품 탐색</button><div class="ra"><div class="sum"><span>컬러<b>${c.name}</b></span>${d.size?`<span>사이즈<b>${d.size}</b></span>`:''}</div><div class="bts"><button class="btn dk${ok?'':' dis'} tap" style="width:140px" data-a="add">담기</button><button class="btn gr${ok?'':' dis'} tap" style="width:220px" data-a="tryNow">바로 신어보기</button></div></div></div>`};
+ <div class="ft"><button class="btn ol tap" style="width:215px" data-a="explore">다른 신발 찾기</button><div class="ra"><div class="sum"><span>컬러<b>${c.name}</b></span>${d.size?`<span>사이즈<b>${d.size}</b></span>`:''}</div><div class="bts"><button class="btn dk${ok?'':' dis'} tap" style="width:140px" data-a="add">담기</button><button class="btn gr${ok?'':' dis'} tap" style="width:220px" data-a="tryNow">바로 신어보기</button></div></div></div>`};
 
 V.cart=()=>{const x=[60,452,844];let h=subHd();
  S.cart.forEach((it,i)=>{const c=COLORS[it.ci];h+=`<div class="cc" style="left:${x[i]}px"><div class="im">${cardImg(c)}</div><div class="in">${bcH(PROD.brand,PROD.name)}<div class="cs"><div>${c.name}</div><div>${it.size}</div></div></div><div class="bt"><button class="cb tap" data-a="del" data-v="${i}">삭제</button><button class="cb tap" data-a="opt" data-v="${i}">옵션 변경</button></div></div>`});
  for(let k=S.cart.length;k<3;k++)h+=`<div class="cc add" style="left:${x[k]}px"><div class="ga"><svg viewBox="0 0 104 104" fill="none" stroke="#C6C6C9" stroke-width="3"><circle cx="52" cy="52" r="50.5"/><path d="M33 52h38M52 33v38"/></svg><h3>신어볼 신발을 담아보세요</h3><p>최대 3 켤레까지 신어볼 수 있어요</p></div><div class="bt"><button class="cb tap" data-a="toScan">QR 스캔</button><button class="cb tap" data-a="toSearch">직접 검색</button></div></div>`;
  h+=`<div class="ft"><div class="wait"><span>현재 대기 인원 <b>2</b>명</span><i></i><span>예상 대기시간 약 <b>3</b>분</span></div><button class="btn gr tap" style="width:376px" data-a="submit">신어보기</button></div>`;return h};
 
-let doneT,doneN=10;
-V.done=()=>`<div class="hd"><div class="l"><button class="hb tap" data-a="staff">${I.bell}직원호출</button></div><img class="logo" src="${IMG}logo.png" alt="ABC-MART GRAND STAGE"></div>
+let doneT,doneN=30;
+V.done=()=>`<div class="hd"><div class="l"><button class="hb tap" data-a="staff">${I.bell}직원호출</button></div><img class="logo" style="height:35px" src="${IMG}logo_done.png" alt="ABC-MART GRAND STAGE"></div>
 <div class="dl"><div class="tk"><div class="nt"><div class="a">대기번호</div><div class="n">${S.waitNo}</div></div><div class="c">대기인원 2명<i></i>대기시간 3분</div></div>
-<div class="dmsg">신어볼 신발을 준비해드릴게요.<br>번호표를 챙기고 수령 창구로 이동해주세요.</div>
+<div class="dmsg">신어볼 신발을 준비해드릴게요.<br>번호표를 챙기고 픽업 존으로 이동해주세요.</div>
 <button class="btn dk tap" data-a="doneHome">처음으로<span class="num" id="dn">${doneN}</span></button></div>
-<img class="map" src="${IMG}map.jpg" alt="매장 안내도: 수령 창구 위치">`;
+<img class="map" src="${IMG}map_pickup.jpg" alt="매장 안내도: 현재 위치에서 픽업 존까지">`;
 function render(){scr.innerHTML=V[S.screen]();S.kbIn=0;
- clearInterval(doneT);if(S.screen==='done'){doneN=10;doneT=setInterval(()=>{doneN--;const e=$('#dn');if(e)e.textContent=doneN;if(doneN<=0){clearInterval(doneT);S.waitNo++;home('요청 완료 후 자동 복귀')}},1000)}}
+ clearInterval(doneT);if(S.screen==='done'){doneN=30;doneT=setInterval(()=>{doneN--;const e=$('#dn');if(e)e.textContent=doneN;if(doneN<=0){clearInterval(doneT);S.waitNo++;home('요청 완료 후 자동 복귀')}},1000)}}
 
 /* ---------- modals ---------- */
 function modal(html,name){toastEl.classList.remove('on');ov.innerHTML=html;ov.classList.add('on');popAnim();S.modal=name;log('모달',name)}
